@@ -1,0 +1,22 @@
+{
+  "_version": "1.120.0",
+  "sap.app": {
+    "id": "todo.list",
+    "type": "application",
+    "title": "Minha To-Do List"
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "todo.list.view.Main",
+      "type": "XML",
+      "id": "mainView"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.layout": {}
+      }
+    }
+  }
+}

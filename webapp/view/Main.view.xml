@@ -1,0 +1,285 @@
+<mvc:View
+  controllerName="todo.list.controller.Main"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:layout="sap.ui.layout"
+  displayBlock="true"
+  height="100%">
+
+  <App id="app">
+    <Page 
+      title="Gerenciador de Tarefas" 
+      class="sapUiContentPadding"
+      showNavButton="false">
+      
+      <content>
+
+        
+        <Panel 
+          headerText="Indicadores de Desempenho" 
+          class="sapUiResponsiveMargin"
+          width="auto">
+          <content>
+            <layout:HorizontalLayout allowWrapping="true">
+              
+              <!-- Tarefaas atrasadas -->
+              <layout:VerticalLayout class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                <GenericTile
+                  header="Tarefas Atrasadas"
+                  subheader="Vencidas"
+                  press=""
+                  class="sapUiTinyMarginEnd"
+                  frameType="TwoByOne">
+                  <tileContent>
+                    <TileContent>
+                      <content>
+                        <NumericContent
+                          value="{taskModel>/kpis/atrasadas}"
+                          icon="sap-icon://alert"
+                          state="{= ${taskModel>/kpis/atrasadas} > 0 ? 'Error' : 'Success' }"
+                          withMargin="false" />
+                      </content>
+                    </TileContent>
+                  </tileContent>
+                </GenericTile>
+              </layout:VerticalLayout>
+
+              
+              <layout:VerticalLayout class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                <GenericTile
+                  header="Tarefas para Hoje"
+                  subheader="Entrega hoje"
+                  press=""
+                  frameType="TwoByOne">
+                  <tileContent>
+                    <TileContent>
+                      <content>
+                        <NumericContent
+                          value="{taskModel>/kpis/hoje}"
+                          icon="sap-icon://calendar"
+                          state="Warning"
+                          withMargin="false" />
+                      </content>
+                    </TileContent>
+                  </tileContent>
+                </GenericTile>
+              </layout:VerticalLayout>
+
+              <!-- Tarefas para amanhã -->
+              <layout:VerticalLayout class="sapUiSmallMarginBottom">
+                <GenericTile
+                  header="Tarefas para Amanhã"
+                  subheader="D+1"
+                  press=""
+                  frameType="TwoByOne">
+                  <tileContent>
+                    <TileContent>
+                      <content>
+                        <NumericContent
+                          value="{taskModel>/kpis/amanha}"
+                          icon="sap-icon://future"
+                          state="Information"
+                          withMargin="false" />
+                      </content>
+                    </TileContent>
+                  </tileContent>
+                </GenericTile>
+              </layout:VerticalLayout>
+
+            </layout:HorizontalLayout>
+          </content>
+        </Panel>
+
+        <!-- Formulário -->
+        <Panel 
+          headerText="Nova Tarefa" 
+          class="sapUiResponsiveMargin"
+          width="auto"
+          expandable="true"
+          expanded="true">
+          <content>
+            <VBox class="sapUiSmallMargin">
+              
+             
+              <Label 
+                text="Descrição da Tarefa" 
+                required="true"
+                labelFor="taskDescription" />
+              <Input
+                id="taskDescription"
+                placeholder="Ex: Preparar relatório de vendas"
+                maxLength="200"
+                showValueStateMessage="true"
+                submit=".onDescriptionSubmit"
+                width="100%"
+                class="sapUiTinyMarginBottom"
+                ariaLabelledBy="taskDescriptionLabel" />
+
+            
+              <layout:HorizontalLayout allowWrapping="true">
+                
+               
+                <layout:VerticalLayout class="sapUiSmallMarginEnd" width="250px">
+                  <Label 
+                    text="Prioridade" 
+                    required="true"
+                    labelFor="taskpriority" />
+                  <Select
+                    id="taskpriority"
+                    width="100%"
+                    items="{taskModel>/priorities}"
+                    ariaLabelledBy="taskpriorityLabel">
+                    <core:Item 
+                      key="{taskModel>key}" 
+                      text="{taskModel>text}" />
+                  </Select>
+                </layout:VerticalLayout>
+
+                <!-- Data de Entrega -->
+                <layout:VerticalLayout width="250px">
+                  <Label 
+                    text="Data de Entrega" 
+                    required="true"
+                    labelFor="taskdueDate" />
+                  <DatePicker
+                    id="taskdueDate"
+                    width="100%"
+                    placeholder="Selecione a data"
+                    displayFormat="dd/MM/yyyy"
+                    valueFormat="yyyy-MM-dd"
+                    minDate="{
+                      path: 'taskModel>/minDate',
+                      formatter: '.formatDate'
+                    }"
+                    ariaLabelledBy="taskdueDateLabel" />
+                </layout:VerticalLayout>
+
+              </layout:HorizontalLayout>
+
+              <!-- Botões  -->
+              <HBox class="sapUiSmallMarginTop">
+                <Button
+                  text="Adicionar Tarefa"
+                  type="Emphasized"
+                  icon="sap-icon://add"
+                  press=".onAddTask"
+                  ariaLabel="Adicionar nova tarefa" />
+                
+                <Button
+                  text="Excluir Concluídas"
+                  type="Reject"
+                  icon="sap-icon://delete"
+                  press=".onDeleteCompleted"
+                  class="sapUiTinyMarginBegin"
+                  ariaLabel="Excluir todas as tarefas concluídas" />
+              </HBox>
+
+            </VBox>
+          </content>
+        </Panel>
+
+        <!-- Tabela de Tarefas -->
+        <Panel 
+          id="taskListPanel"
+          headerText="Lista de Tarefas" 
+          class="sapUiResponsiveMargin"
+          width="auto">
+          <content>
+            
+            <Table
+              id="taskTable"
+              items="{taskModel>/tasks}"
+              mode="None"
+              class="sapUiResponsiveMargin"
+              width="auto"
+              growing="true"
+              growingThreshold="20"
+              noDataText="Nenhuma tarefa cadastrada.">
+              
+              <columns>
+                <Column 
+                  width="50%"
+                  demandPopin="true"
+                  minScreenWidth="Tablet">
+                  <Text text="Descrição" />
+                </Column>
+                <Column 
+                  width="15%"
+                  demandPopin="true"
+                  minScreenWidth="Tablet"
+                  hAlign="Center">
+                  <Text text="Prioridade" />
+                </Column>
+                <Column 
+                  width="15%"
+                  demandPopin="true"
+                  minScreenWidth="Desktop"
+                  hAlign="Center">
+                  <Text text="Data de Entrega" />
+                </Column>
+                <Column 
+                  width="20%"
+                  hAlign="End">
+                  <Text text="Ações" />
+                </Column>
+              </columns>
+
+              <items>
+                <ColumnListItem>
+                  <cells>
+                    
+                    
+                    <HBox alignItems="Center">
+                      <CheckBox
+                        selected="{taskModel>completed}"
+                        select=".onCompleteTask"
+                        class="sapUiTinyMarginEnd" />
+                      <core:Icon
+                        src="sap-icon://alert"
+                        color="Error"
+                        class="sapUiTinyMarginEnd"
+                        visible="{parts: [{path: 'taskModel>dueDate'}, {path: 'taskModel>completed'}], formatter: '.isatrasadas'}" />
+                      <Text
+                        text="{taskModel>description}"
+                        wrapping="true" />
+                    </HBox>
+
+            
+                    <VBox alignItems="Center">
+                      <ObjectStatus
+                        text="{taskModel>priorityText}"
+                        state="{= ${taskModel>priority} === 'low' ? 'Success' : ${taskModel>priority} === 'medium' ? 'Warning' : 'Error' }"
+                        icon="{= ${taskModel>priority} === 'low' ? 'sap-icon://message-success' : ${taskModel>priority} === 'medium' ? 'sap-icon://message-warning' : ${taskModel>priority} === 'high' ? 'sap-icon://message-error' : 'sap-icon://alert' }" />
+                    </VBox>
+
+                    <!-- Data de Entrega -->
+                    <Text
+                      text="{taskModel>dueDateFormatted}"
+                      textAlign="Center" />
+
+                    <!-- Botõoes -->
+                    <HBox 
+                      justifyContent="End"
+                      alignItems="Center">
+                      <Button
+                        icon="sap-icon://delete"
+                        type="Reject"
+                        tooltip="Excluir tarefa"
+                        press=".onDeleteTask"
+                        ariaLabel="Excluir tarefa" />
+                    </HBox>
+
+                  </cells>
+                </ColumnListItem>
+              </items>
+
+            </Table>
+
+          </content>
+        </Panel>
+
+      </content>
+    </Page>
+  </App>
+</mvc:View>
